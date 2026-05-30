@@ -1,0 +1,90 @@
+WASP5
+
+Guardemos todos los headers en un txt:
+
+imhead *.fits > headers.txt
+
+Veámos cuales son BIAS con:
+
+match "BIAS" headers.txt
+
+Mediante el comando mv cambiemos los nombres de los BIAS, para mejor manipulación:
+
+mv NOMBRE_ARCHIVO.fits BIAS123.fits
+
+creanmos lista
+
+ls BIAS*.fits > bias_list.txt
+
+Y así para todos los BIAS, de igual forma hacemos lo mismo para los SKYFLATS y los WASP5, deberíamos conseguir 3 listas:
+
+bias_list.txt
+flats_list.txt
+wasps_list.txt
+
+Una vez creadas las listas con los nombres apropiados para cada archivo, chequeemos que todo está en orden con los NPIX, hagamos para cada archivo BIAS,FLAT Y WASP:
+
+imstat BIAS*.fits
+imstat FLAT*.fits
+imstat EFOS*.fits
+
+También revisemos que el filtro de CIENCIA y FLATS sean los mismos , también el mismo binning y ron:
+
+imhead FLAT*.fits l+ | match "FILT1 NAME" # filtros
+imhead FLAT*.fits l+ | match "CDELT1"  #binnings
+imhead FLAT*.fits l+ | match "CDELT2"
+imhead FLAT*.fits l+ | match "RON"    #readoutnoise
+
+imhead EFOS*.fits l+ | match "FILT1 NAME" # filtros
+imhead EFOS*.fits l+ | match "CDELT1"  #binnings
+imhead EFOS*.fits l+ | match "CDELT2"
+imhead EFOS*.fits l+ | match "RON"    #readoutnoise
+
+Ahora hagamos el masterbias con (tuve que poner método de reject sigclip):
+
+imcombine @bias_list.txt MASTERBIAS.fits
+
+Hacemos copia de flats_list, restamos:
+
+imarith @flats_list - MASTERBIAS.fits @flats_list2
+
+ahora hagamos la primera versión de masterflat:
+
+imcombine @flats_list2.txt MASTERFLAT.fits
+
+normalizamos por la moda con: 
+
+imarith MASTERFLAT.fits / 36263 MASTERFLAT_NORM.fits
+
+Ahora hagamos lo mismo para ciencia:
+
+imcombine @wasps_list.txt MASTERCIENCE.fits
+
+Restemos el BIAS:
+
+imarith MASTERCIENCE.fits - MASTERBIAS.fits NUMERADOR.fits
+
+obtenemos:
+
+imarith NUMERADOR.fits / MASTERFLAT_NORM.fits FINAL.fits
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
