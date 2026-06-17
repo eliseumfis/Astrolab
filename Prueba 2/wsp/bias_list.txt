@@ -1,0 +1,5 @@
+BIAS1.fits
+BIAS2.fits
+BIAS3.fits
+
+

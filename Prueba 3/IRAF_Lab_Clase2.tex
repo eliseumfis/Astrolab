@@ -1,0 +1,456 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+}
+
+\lstset{
+    language=bash,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red!80!black},
+    showstringspaces=false,
+    morekeywords={txdump, phot, daophot, allstar, imhead, imstat, display, radprof, datapars, centerpars, photpars, substar, nstar, psf}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Lab de Astrof\'isica}
+\lhead{IRAF - Fotometr\'ia Avanzada}
+\cfoot{\thepage}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge\bfseries Gu\'ia de Referencia IRAF\\[0.3cm]}
+    {\LARGE Clase 2 - Fotometr\'ia y Extracci\'on de Datos\\[1cm]}
+    {\large Uso de txdump, DAOPHOT y An\'alisis de Resultados\\[2cm]}
+    {\large Fecha: Junio 2026\\[2cm]}
+    {\large Profesor: Felipe Olivares\\[1cm]}
+    \vfill
+    {\small Basado en la sesi\'on pr\'actica de laboratorio}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%=============================================================
+\section{Introducci\'on}
+%=============================================================
+
+Esta gu\'ia cubre los conceptos y comandos avanzados de fotometr\'ia astron\'omica utilizados en la Clase 2 del Laboratorio de Astrof\'isica. El enfoque principal es la extracci\'on y an\'alisis de datos de fotometr\'ia de apertura usando DAOPHOT y txdump.
+
+%=============================================================
+\section{Fotometr\'ia de Apertura - Repaso}
+%=============================================================
+
+\subsection{Conceptos B\'asicos}
+La fotometr\'ia de apertura mide el flujo de una estrella integrando los counts dentro de una regi\'on circular (apertura) centrada en la estrella.
+
+\begin{equation}
+F_{estrella} = \sum_{i \in apertura} (C_i - C_{cielo}) \cdot A
+\end{equation}
+
+donde:
+\begin{itemize}
+    \item $C_i$: counts en el p\'ixel $i$
+    \item $C_{cielo}$: valor promedio del cielo
+    \item $A$: ganancia del detector (e-/count)
+\end{itemize}
+
+\subsection{Selecci\'on de Apertura}
+\begin{itemize}
+    \item \textbf{Apertura \'optima}:.radio donde se captura $>$95\% del flujo estelar
+    \item \textbf{Demasiado peque\~na}: pierde flujo estelar
+    \item \textbf{Demasiado grande}: incluye ruido innecesario del cielo
+    \item \textbf{Regla pr\'actica}: $r \approx 1.5 \times FWHM$
+\end{itemize}
+
+%=============================================================
+\section{DAOPHOT - Pipeline de Fotometr\'ia}
+%=============================================================
+
+\subsection{Estructura del Pipeline}
+\begin{enumerate}
+    \item \textbf{phot}: encontrar estrellas y medir posiciones
+    \item \textbf{psf}: construir Funci\'on de Punto Spread (PSF)
+    \item \textbf{allstar}: fotometr\'ia simult\'anea de todas las estrellas
+    \item \textbf{substar}: restar estrellas ajustadas
+    \item \textbf{nstar}: ajustar m\'ultiples estrellas
+\end{enumerate}
+
+\subsection{Uso de DAOPHOT}
+
+\begin{lstlisting}[caption={Pipeline completo de DAOPHOT}]
+# 1. Iniciar DAOPHOT
+daophot
+
+# 2. Encontrar estrellas
+phot image.fits
+# Responder preguntas:
+# - Output file name: image.mag.1
+# - Coordinate database: coords.lis
+# - Low good data limit: 100
+# - High good data limit: 30000
+
+# 3. Construir PSF (si es necesario)
+psf image.fits image.mag.1 image.psf.1
+
+# 4. Fotometr\'ia simult\'anea
+allstar image.fits image.mag.1 image.psf.1
+
+# 5. Ver resultados
+type image.mag.1
+\end{lstlisting}
+
+%=============================================================
+\section{Extracci\'on de Datos con txdump}
+%=============================================================
+
+\subsection{Sintaxis de txdump}
+\begin{lstlisting}[caption={Uso b\'asico de txdump}]
+txdump archivos.mag.1 CAMPOS condicion > salida.txt
+\end{lstlisting}
+
+\subsection{Campos Disponibles en .mag}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Campo} & \textbf{Descripci\'on} \\
+\midrule
+ID & Identificador de la estrella \\
+XCENTER & Coordenada X centrada (p\'ixeles) \\
+YCENTER & Coordenada Y centrada (p\'ixeles) \\
+MAG & Magnitud instrumental \\
+MERR & Error en la magnitud \\
+FLUX & Flujo total (counts) \\
+FERR & Error en el flujo \\
+SKY & Valor promedio del cielo \\
+SERR & Error en el cielo \\
+ITERATIONS & N\'umero de iteraciones del ajuste \\
+CHI & Chi-cuadrado del ajuste \\
+PIER & Flag de error (0=sin error) \\
+SPOS & Posici\'on del cielo \\
+\bottomrule
+\end{tabular}
+\caption{Campos de salida de DAOPHOT}
+\end{table}
+
+\subsection{Ejemplos de Uso}
+
+\begin{lstlisting}[caption={Extracci\'on de datos espec\'ificos}]
+# Extraer solo flujos
+txdump image.mag.1 FLUX yes > flujos.txt
+
+# Extraer coordenadas y magnitudes
+txdump image.mag.1 XCENTER,YCENTER,MAG yes > coords_mag.txt
+
+# Extraer todos los campos
+txdump image.mag.1 * yes > todo.txt
+
+# Extraer con condici\'on
+txdump image.mag.1 ID,MAG,MERR "MERR < 0.1" > buenas.txt
+\end{lstlisting}
+
+\subsection{Creaci\'on de Archivos de Informaci\'on}
+
+\begin{lstlisting}[caption={Crear archivo Infostar1}]
+# Extraer datos de la estrella 1
+txdump image.mag.1 HEADER[1],XCENTER[1],YCENTER[1],FLUX yes > Infostar1
+
+# Extraer datos de m\'ultiples estrellas
+txdump image.mag.1 HEADER,XCENTER,YCENTER,FLUX,MAG,MERR yes > Infostars
+
+# Formato de salida personalizado
+txdump image.mag.1 "ID,XCENTER,YCENTER,FLUX" yes > info.dat
+\end{lstlisting}
+
+%=============================================================
+\section{C\'alculo de Magnitudes y Flujos}
+%=============================================================
+
+\subsection{Relaci\'on Magnitud-Flujo}
+\begin{equation}
+m_1 - m_2 = -2.5 \log_{10}\left(\frac{f_1}{f_2}\right)
+\end{equation}
+
+\subsection{Magnitud Instrumental}
+\begin{equation}
+m_{inst} = -2.5 \log_{10}(F_{estrella}) + ZP
+\end{equation}
+
+donde $ZP$ es la constante de calibraci\'on (zero point).
+
+\subsection{Correcciones}
+\begin{itemize}
+    \item \textbf{Extinci\'on atmosf\'erica}: $m_{corr} = m_{inst} - k \cdot X$
+    \item \textbf{Tiempo de exposici\'on}: normalizar por EXPTIME
+    \item \textbf{Aire masivo}: correcci\'on por masa de aire (AIRMASS)
+\end{itemize}
+
+\subsection{Fotometr\'ia Relativa}
+\begin{equation}
+m_{rel} = m_{obj} - m_{ref} = -2.5 \log_{10}\left(\frac{F_{obj}}{F_{ref}}\right)
+\end{equation}
+
+%=============================================================
+\section{Propagaci\'on de Errores}
+%=============================================================
+
+\subsection{Error en Magnitud}
+\begin{equation}
+\sigma_{mag} = 2.5 \cdot \frac{\sigma_{flux}}{F \cdot \ln(10)} \approx 1.0857 \cdot \frac{\sigma_{flux}}{F}
+\end{equation}
+
+\subsection{Error en Flujo}
+\begin{equation}
+\sigma_{flux} = \sqrt{N_{estrella} + N_{pix}(B + R^2_{read}/gain^2)}
+\end{equation}
+
+donde:
+\begin{itemize}
+    \item $N_{estrella}$: counts de la estrella
+    \item $B$: counts de cielo por p\'ixel
+    \item $R_{read}$: ruido de lectura
+    \item $gain$: ganancia del detector
+\end{itemize}
+
+%=============================================================
+\section{Archivos de Resultados}
+%=============================================================
+
+\subsection{Estructura de archivos .mag}
+Los archivos de salida de DAOPHOT tienen extensi\'on \texttt{.mag.1} y contienen:
+\begin{itemize}
+    \item Header con informaci\'on de la imagen
+    \item Datos de cada estrella en formato tabular
+    \item M\'ultiples aperturas (si se especificaron)
+\end{itemize}
+
+\subsection{Tipos de Archivos Generados}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Archivo} & \textbf{Contenido} \\
+\midrule
+*.mag.1 & Resultados de fotometr\'ia DAOPHOT \\
+*.als.1 & Resultados de allstar \\
+*.psf.1 & Funci\'on de Punto Spread \\
+*.sub.1 & Imagen con estrellas restadas \\
+Infostar1 & Datos extra\'idos de estrellas \\
+statstar1 & Estad\'isticas de estrellas \\
+coords.lis & Lista de coordenadas \\
+\bottomrule
+\end{tabular}
+\caption{Archivos generados en el proceso}
+\end{table}
+
+%=============================================================
+\section{Ejemplos Pr\'acticos del Laboratorio}
+%=============================================================
+
+\subsection{Ejercicio 1: Extraer Flujos}
+\begin{lstlisting}[caption={Extraer flujos de estrellas}]
+# 1. Ejecutar fotometr\'ia
+phot Aldebaran.fits
+# Output: Aldebaran.mag.1
+
+# 2. Extraer flujos
+txdump Aldebaran.mag.1 FLUX yes > flujos.dat
+
+# 3. Verificar resultados
+type flujos.dat
+\end{lstlisting}
+
+\subsection{Ejercicio 2: Crear Archivo de Info}
+\begin{lstlisting}[caption={Crear archivo Infostar1}]
+# Extraer datos completos de estrella 1
+txdump Aldebaran.mag.1 HEADER[1],XCENTER[1],YCENTER[1],FLUX,MAG,MERR yes > Infostar1
+
+# Verificar formato
+type Infostar1
+# Salida esperada:
+# HEADER  XCENTER  YCENTER  FLUX     MAG      MERR
+# 1       1262.34  1026.49  15432.1  12.345   0.023
+\end{lstlisting}
+
+\subsection{Ejercicio 3: Calcular Magnitud Relativa}
+\begin{lstlisting}[caption={Calcular magnitud relativa}]
+# Calcular magnitud relativa entre dos estrellas
+# Usando la f\'ormula: m1 - m2 = -2.5 * log10(f1/f2)
+
+# En IRAF:
+imarith -2.5 * log10(flux1 / flux2) > mag_rel.dat
+
+# O usando txdump y procesamiento externo
+txdump image.mag.1 FLUX yes > flujos.dat
+# Luego en Python o shell:
+# mag_diff = -2.5 * np.log10(flux1 / flux2)
+\end{lstlisting}
+
+%=============================================================
+\section{Comandos Adicionales de DAOPHOT}
+%=============================================================
+
+\subsection{substar - Restar Estrellas}
+\begin{lstlisting}[caption={Restar estrellas ajustadas}]
+# Restar estrellas de la imagen
+substar image.fits image.mag.1 image.psf.1 image.sub.1
+
+# La imagen resultante contiene residuos
+\end{lstlisting}
+
+\subsection{nstar - Ajustar M\'ultiples Estrellas}
+\begin{lstlisting}[caption={Ajustar grupo de estrellas}]
+# Ajustar m\'ultiples estrellas simult\'aneamente
+nstar image.fits image.grp.1 image.psf.1
+
+# \'Util para estrellas superpuestas
+\end{lstlisting}
+
+\subsection{group - Agrupar Estrellas}
+\begin{lstlisting}[caption={Agrupar estrellas cercanas}]
+# Agrupar estrellas para ajuste simult\'aneo
+group image.fits image.mag.1
+
+# Define grupos de estrellas que se superponen
+\end{lstlisting}
+
+%=============================================================
+\section{Notas del Estudiante (extra\'idas del video)}
+%=============================================================
+
+\begin{lstlisting}[caption={Notas de laboratorio observadas}]
+# LAB ASTRO NOTAS Y CLASES
+
+# Tareas para Jueves:
+# - Correr phot sobre bursts 1,1,5,2,1,3,1,3,1,4 FWHM
+# - Pensar como sacar de este archivo:
+#   * Obtener el flujo
+#   * Error de flujo
+#   * Magnitud
+#   * Un grafico del tipo (apertura, magnitud) y (radio, Flujo)
+
+# Clase 04/06
+# Prueba de fotometria
+
+# Basandose en datos reducidos sacaremos fotometria de apertura.
+# 3 horas antes para el ultimo trabajo de investigacion/ optica a 4 segundos
+# 40 minutos al final para hablar de sus proyectos
+# Ellos quieren 2 horas para trabajar solos
+# Estan con Figueroa y ahi corren lab-seminar
+# 10 tomamos nos vamos a ir al proyecto
+
+# Buscar un anacura para la estrella objetivo, que no sea tan grande
+# de modo que quepa la estrella eficientemente.
+
+# Para Fitshaper ver que otras opciones ademas de "centerabs"
+# existen y entender el porque.
+
+# Queremos ver si el flujo varia o no con el tiempo, fotometria relativa.
+
+# r -> mag
+# f -> 1
+# m = m0 - 2.5*log(f/F)
+
+# txdump daof1.mag.1 FLUX yes
+
+# Debemos definir el tiempo de optima encontar la palabra clave.
+# debemos buscar al forma, de al que le ingrese un comando del estilo
+# txdump daof1.mag.1 HEADER[1],XCENTER[1],YCENTER[1],FLUX yes > info_star1
+
+# me intrigue una lista de los X y los Y y los 12 Y... asi para cada uno,
+# a cada apertura correspondia un Flujos.
+
+# txdump daof1.mag.1 HEADER[1],XCENTER[1],YCENTER[1],FLUX yes > info_star1
+\end{lstlisting}
+
+%=============================================================
+\section{Resumen de Comandos}
+%=============================================================
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Comando} & \textbf{Funci\'on} \\
+\midrule
+daophot & Iniciar pipeline DAOPHOT \\
+phot & Fotometr\'ia de apertura \\
+psf & Construir Funci\'on de Punto Spread \\
+allstar & Fotometr\'ia simult\'anea \\
+substar & Restar estrellas ajustadas \\
+nstar & Ajustar m\'ultiples estrellas \\
+group & Agrupar estrellas cercanas \\
+txdump & Extraer datos de tablas .mag \\
+imhead & Ver header de imagen \\
+imstat & Estad\'isticas de imagen \\
+type & Mostrar contenido de archivo \\
+\bottomrule
+\end{tabular}
+\caption{Resumen de comandos DAOPHOT y txdump}
+\end{table}
+
+%=============================================================
+\section{Ejercicio Pr\'actico Completo}
+%=============================================================
+
+\begin{lstlisting}[caption={Pipeline completo de la Clase 2}]
+# 1. Preparar entorno
+cd ~/astrofisica/BAJA_FLAT/
+
+# 2. Ejecutar fotometr\'ia
+phot Aldebaran_M_000006.fits
+# Configurar:
+#   - Output: Aldebaran_M_000006.mag.1
+#   - Coordinate database: coords.lis
+#   - Low limit: 100
+#   - High limit: 30000
+
+# 3. Extraer datos de estrella 1
+txdump Aldebaran_M_000006.mag.1 HEADER[1],XCENTER[1],YCENTER[1],FLUX yes > Infostar1
+
+# 4. Extraer flujos de todas las estrellas
+txdump Aldebaran_M_000006.mag.1 FLUX yes > todos_flujos.dat
+
+# 5. Extraer magnitudes y errores
+txdump Aldebaran_M_000006.mag.1 MAG,MERR yes > magnitudes.dat
+
+# 6. Verificar resultados
+type Infostar1
+type todos_flujos.dat
+type magnitudes.dat
+
+# 7. Analizar errores
+txdump Aldebaran_M_000006.mag.1 "MAG,MERR" "MERR < 0.1" > buenas_mediciones.dat
+\end{lstlisting}
+
+\end{document}

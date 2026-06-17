@@ -1,0 +1,467 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+}
+
+\lstset{
+    language=bash,
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red!80!black},
+    showstringspaces=false,
+    morekeywords={txdump, phot, daophot, allstar, imhead, imstat, display, gawk, cp, cl}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Lab de Astrof\'isica}
+\lhead{IRAF - Curvas de Luz}
+\cfoot{\thepage}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge\bfseries Gu\'ia de Referencia IRAF\\[0.3cm]}
+    {\LARGE Clase 3 - Curvas de Luz y Fotometr\'ia Iterativa\\[1cm]}
+    {\large Proyecto: An\'alisis de Estrellas Variables\\[2cm]}
+    {\large Fecha: Junio 2026\\[2cm]}
+    {\large Profesora: (Clase presencial en sala)}
+    \vfill
+    {\small Basado en la sesi\'on presencial de laboratorio}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%=============================================================
+\section{Introducci\'on}
+%=============================================================
+
+Esta gu\'ia cubre los conceptos y comandos utilizados en la Clase 3 del Laboratorio de Astrof\'isica, enfocada en la construcci\'on de curvas de luz y el an\'alisis de estrellas variables mediante fotometr\'ia de apertura iterativa.
+
+%=============================================================
+\section{Objetivos del Proyecto}
+%=============================================================
+
+\begin{itemize}
+    \item Obtener la magnitud de apertura con ``phot'' para todas las estrellas seleccionadas usando diferentes aperturas: 1.0, 1.5, 1.8, 2.0, 2.5 FWHM
+    \item Deducir cu\'al de las diferentes aperturas es la m\'as \'optima
+    \item Obtener las curvas de luz (magnitud vs flujo) con errores
+    \item Deducir cu\'al de las estrellas es la \'optima para usar como estrella de referencia
+    \item Graficar las curvas de luz con magnitudes diferenciadas o flujos
+    \item Deducir si una de las estrellas es variable
+\end{itemize}
+
+%=============================================================
+\section{Creaci\'on de Archivos de Coordenadas}
+%=============================================================
+
+\subsection{Formato del Archivo}
+El archivo \texttt{coordslist} contiene las coordenadas (x,y) de todas las estrellas que se quieren medir, una por l\'inea:
+
+\begin{lstlisting}[caption={Ejemplo de archivo coordslist}]
+# Coordenadas (x, y) de estrellas
+700.997 198.053
+849.007 83.368
+483.924 83.372
+324.588 103.537
+483.802 103.839
+\end{lstlisting}
+
+\subsection{Creaci\'on del Archivo}
+
+\begin{lstlisting}[caption={Crear archivo de coordenadas}]
+# Opci\'on 1: Crear manualmente
+vi coordslist
+# Ingresar coordenadas x y una por l\'inea
+
+# Opci\'on 2: Extraer de ds9
+# En ds9: Region $>$ Save Regions
+# Convertir a formato IRAF
+
+# Opci\'on 3: Extraer de photometr\'ia anterior
+txdump image.mag.1 XCENTER,YCENTER yes > coordslist
+\end{lstlisting}
+
+%=============================================================
+\section{Fotometr\'ia de Apertura Iterativa}
+%=============================================================
+
+\subsection{Proceso General}
+\begin{enumerate}
+    \item Crear archivo de coordenadas (\texttt{coordslist})
+    \item Ejecutar \texttt{phot} en la primera imagen
+    \item Extraer coordenadas centradas con \texttt{txdump}
+    \item Actualizar coordenadas para la siguiente imagen
+    \item Repetir para todas las im\'agenes
+    \item Generar archivos de salida: \texttt{.mag.1}, \texttt{.dump}, \texttt{.coo}
+\end{enumerate}
+
+\subsection{Comando phot}
+
+\begin{lstlisting}[caption={Ejecutar fotometr\'ia de apertura}]
+# Sintaxis b\'asica
+phot imagen.fits coords=coordslist
+
+# Ejemplo con datos del proyecto
+phot PB8783W1D001.11 coords=coordslist
+
+# Configurar par\'ametros
+datapars
+# - fwhm: ancho a media altura
+# - sigma: ruido del fondo
+# - gain: ganancia del detector
+
+photpars
+# - apertures: tama\~no de apertura (en FWHM)
+# - skyannulus: anillo de cielo
+
+# Ejecutar con m\'ultiples aperturas
+phot PB8783W1D001.11 coords=coordslist \
+    output=PB8783W1D001.11.mag.1
+\end{lstlisting}
+
+\subsection{Extracci\'on de Datos con txdump}
+
+\begin{lstlisting}[caption={Extraer datos de fotometr\'ia}]
+# Extraer ID, coordenadas, magnitud y errores
+txdump PB8783W1D001.11.mag.1 \
+    ID,am,sky,ures,xcnter,ycnter,mag,emag \
+    yes > PB8783W1D001.dump
+
+# Extraer solo coordenadas centradas
+txdump PB8783W1D001.11.mag.1 \
+    xcenter,ycenter \
+    yes > coordslist
+
+# Copiar coordenadas para siguiente imagen
+cp coordslist PB8783W1D001.coo
+\end{lstlisting}
+
+%=============================================================
+\section{Formato de Archivos de Salida}
+%=============================================================
+
+\subsection{Archivo .dump}
+El archivo \texttt{.dump} contiene los datos extra\'idos:
+
+\begin{lstlisting}[caption={Ejemplo de archivo .dump}]
+# ID    XCENTER   YCENTER   MAG     EMAG    FLUX    SKY
+1       700.997   198.053   12.345  0.023   15432   125.3
+2       849.007   83.368    13.567  0.031   8921    118.7
+3       483.924   83.372    14.234  0.042   5643    122.1
+4       324.588   103.537   11.890  0.019   19876   130.5
+5       483.802   103.839   15.012  0.058   3210    115.9
+\end{lstlisting}
+
+\subsection{Estructura de Archivos}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Archivo} & \textbf{Contenido} \\
+\midrule
+*.mag.1 & Resultados completos de DAOPHOT \\
+*.dump & Datos extra\'idos con txdump \\
+*.coo & Coordenadas centradas actualizadas \\
+coordslist & Lista de coordenadas de entrada \\
+\bottomrule
+\end{tabular}
+\caption{Archivos generados en el proceso}
+\end{table}
+
+%=============================================================
+\section{Actualizaci\'on de Coordenadas}
+%=============================================================
+
+\subsection{Por qu\'e Actualizar?}
+Las coordenadas pueden cambiar ligeramente entre im\'agenes debido a:
+\begin{itemize}
+    \item Movimiento del telescopio (tracking)
+    \item Flexi\'on de la estructura
+    \item Diferencias en la calibraci\'on
+\end{itemize}
+
+\subsection{Proceso de Actualizaci\'on}
+
+\begin{lstlisting}[caption={Actualizar coordenadas para siguiente imagen}]
+# 1. Extraer coordenadas de la imagen actual
+txdump imagen1.mag.1 xcenter,ycenter yes > coordslist
+
+# 2. Copiar para siguiente imagen
+cp coordslist imagen2.coo
+
+# 3. Ejecutar fotometr\'ia en siguiente imagen
+phot imagen2.fits coords=coordslist
+
+# 4. Repetir para todas las im\'agenes
+\end{lstlisting}
+
+%=============================================================
+\section{Construcci\'on de Curvas de Luz}
+%=============================================================
+
+\subsection{Concepto}
+Una curva de luz es un gr\'afico de magnitud (o flujo) versus tiempo (Julian Date). Permite detectar variaciones en el brillo de estrellas.
+
+\subsection{Magnitud Diferencial}
+\begin{equation}
+\Delta m = m_{objeto} - m_{referencia}
+\end{equation}
+
+donde:
+\begin{itemize}
+    \item $m_{objeto}$: magnitud de la estrella variable
+    \item $m_{referencia}$: magnitud de estrella de referencia (constante)
+\end{itemize}
+
+\subsection{Gr\'afico de Curva de Luz}
+
+\begin{lstlisting}[caption={Crear curva de luz en Python}]
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Leer datos del archivo .dump
+data = np.loadtxt('estrella.dump')
+jd = data[:, 0]  # Julian Date
+mag = data[:, 1]  # Magnitud
+emag = data[:, 2]  # Error
+
+# Graficar
+plt.figure(figsize=(10, 6))
+plt.errorbar(jd, mag, yerr=emag, fmt='o', markersize=3)
+plt.xlabel('Julian Date')
+plt.ylabel('Magnitud Diferencial')
+plt.title('Curva de Luz - Estrella Variable')
+plt.gca().invert_yaxis()  # Magnitudes menores = m\'as brillante
+plt.grid(True)
+plt.savefig('curva_luz.png', dpi=150)
+plt.show()
+\end{lstlisting}
+
+%=============================================================
+\section{Selecci\'on de Apertura \'Optima}
+%=============================================================
+
+\subsection{Diferentes Tama\~nos de Apertura}
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}cc@{}}
+\toprule
+\textbf{Apertura (FWHM)} & \textbf{Caracter\'isticas} \\
+\midrule
+1.0 FWHM & Captura $\sim$60\% del flujo, bajo ruido \\
+1.5 FWHM & Captura $\sim$85\% del flujo, buen balance \\
+1.8 FWHM & Captura $\sim$90\% del flujo \\
+2.0 FWHM & Captura $\sim$95\% del flujo \\
+2.5 FWHM & Captura $>$95\% del flujo, m\'as ruido \\
+\bottomrule
+\end{tabular}
+\caption{Comparaci\'on de aperturas}
+\end{table}
+
+\subsection{C\'omo Elegir}
+\begin{itemize}
+    \item \textbf{Apertura peque\~na}: menos ruido, pero puede perder flujo
+    \item \textbf{Apertura grande}: m\'as flujo, pero incluye m\'as ruido del cielo
+    \item \textbf{\'Optima}: generalmente 1.5-2.0 FWHM
+\end{itemize}
+
+%=============================================================
+\section{Selecci\'on de Estrella de Referencia}
+%=============================================================
+
+\subsection{Criterios}
+\begin{itemize}
+    \item \textbf{Brillo}: no debe ser ni muy brillante (saturar) ni muy tenue
+    \item \textbf{Estabilidad}: no debe ser variable
+    \item \textbf{Posici\'on}: cercana al campo de la estrella variable
+    \item \textbf{Calidad}: bajo error en magnitud (MERR)
+\end{itemize}
+
+\subsection{Verificaci\'on}
+
+\begin{lstlisting}[caption={Verificar estrella de referencia}]
+# Extraer datos de todas las estrellas
+txdump imagen.mag.1 ID,MAG,MERR,FLUX yes > todas_estrellas.dat
+
+# Analizar errores
+# La estrella \'optima tiene el menor MERR promedio
+\end{lstlisting}
+
+%=============================================================
+\section{Uso de Scripts IRAF}
+%=============================================================
+
+\subsection{Escribir un Script}
+
+\begin{lstlisting}[caption={Script IRAF para fotometr\'ia iterativa}]
+# Script: fotometria.cl
+# Ejecutar con: cl < fotometria.cl
+
+# Definir variables
+set imagenes = "*.fits"
+set coords = "coordslist"
+
+# Bucle sobre im\'agenes
+foreach img ($imagenes) {
+    echo "Procesando: $img"
+    
+    # Ejecutar phot
+    phot $img coords=$coords
+    
+    # Extraer coordenadas actualizadas
+    txdump $img.mag.1 xcenter,ycenter yes > coordslist
+}
+
+echo "Proceso completado"
+\end{lstlisting}
+
+\subsection{Ejecutar el Script}
+
+\begin{lstlisting}[caption={Ejecutar script IRAF}]
+# En IRAF:
+cl < fotometria.cl
+
+# O desde la l\'inea de comandos:
+echo "cl < fotometria.cl" | iraf
+\end{lstlisting}
+
+%=============================================================
+\section{Extracci\'on de Columnas con gawk}
+%=============================================================
+
+\subsection{Sintaxis}
+
+\begin{lstlisting}[caption={Extraer columnas con gawk}]
+# Extraer columnas 1, 2, 3, 4
+gawk '{print $1,$2,$3,$4}' archivo1 > archivo2
+
+# Ejemplo: extraer ID y magnitud
+gawk '{print $1,$5}' dump.dat > mag.dat
+
+# Ejemplo: extraer con filtro
+gawk '$6 < 0.1 {print $1,$5,$6}' dump.dat > buenas.dat
+\end{lstlisting}
+
+%=============================================================
+\section{Ejercicio Pr\'actico Completo}
+%=============================================================
+
+\begin{lstlisting}[caption={Pipeline completo de la Clase 3}]
+# 1. Preparar entorno
+cd ~/astrofisica/proyecto/
+
+# 2. Crear archivo de coordenadas
+# (usando coordenadas del campo estelar)
+vi coordslist
+# 700.997 198.053
+# 849.007 83.368
+# 483.924 83.372
+# 324.588 103.537
+# 483.802 103.839
+
+# 3. Ejecutar fotometr\'ia en primera imagen
+phot PB8783W1D001.11 coords=coordslist
+
+# 4. Extraer datos
+txdump PB8783W1D001.11.mag.1 \
+    ID,xcenter,ycenter,mag,emag \
+    yes > PB8783W1D001.dump
+
+# 5. Actualizar coordenadas
+txdump PB8783W1D001.11.mag.1 xcenter,ycenter yes > coordslist
+cp coordslist PB8783W1D001.coo
+
+# 6. Repetir para siguiente imagen
+phot PB8783W1D002.11 coords=coordslist
+txdump PB8783W1D002.11.mag.1 \
+    ID,xcenter,ycenter,mag,emag \
+    yes > PB8783W1D002.dump
+
+# 7. Continuar para todas las im\'agenes...
+
+# 8. Generar curva de luz
+# (usando Python o scripts externos)
+\end{lstlisting}
+
+%=============================================================
+\section{Tips y Recomendaciones}
+%=============================================================
+
+\begin{itemize}
+    \item \textbf{Usar scripts IRAF}: automatizar tareas repetitivas
+    \item \textbf{EXTRAER columnas con gawk}: procesar datos r\'apidamente
+    \item \textbf{Verificar errores}: siempre revisar MERR antes de analizar
+    \item \textbf{Copiar coordenadas}: usar \texttt{cp} para mantener archivos de respaldo
+    \item \textbf{Documentar}: guardar comandos utilizados en un log
+\end{itemize}
+
+\begin{lstlisting}[caption={Comandos \'utiles}]
+# Usar un script IRAF
+cl < scriptname.cl
+
+# Extraer columnas de un archivo
+gawk '{print $1,$2,$3,$4}' file1 > file2
+
+# Copiar archivos
+cp archivo1 archivo2
+
+# Ver contenido de archivo
+type archivo
+cat archivo
+\end{lstlisting}
+
+%=============================================================
+\section{Resumen de Comandos}
+%=============================================================
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Comando} & \textbf{Funci\'on} \\
+\midrule
+phot & Fotometr\'ia de apertura \\
+txdump & Extraer datos de archivos .mag \\
+gawk & Procesar texto y columnas \\
+cp & Copiar archivos \\
+cl & Ejecutar scripts IRAF \\
+type & Mostrar contenido de archivo \\
+imhead & Ver header de imagen \\
+imstat & Estad\'isticas de imagen \\
+\bottomrule
+\end{tabular}
+\caption{Resumen de comandos de la Clase 3}
+\end{table}
+
+\end{document}

@@ -1,0 +1,4 @@
+SA1.fits
+SA2.fits
+SA3.fits
+SA4.fits

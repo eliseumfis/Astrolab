@@ -1,0 +1,6 @@
+FLAT1.fits
+FLAT2.fits
+FLAT3.fits
+FLAT4.fits
+FLAT5.fits
+FLAT6.fits

@@ -1,0 +1,3 @@
+MARKA1.fits
+MARKA2.fits
+MARKA3.fits

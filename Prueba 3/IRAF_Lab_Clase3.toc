@@ -1,0 +1,34 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducci\'on}{2}{section.1}%
+\contentsline {section}{\numberline {2}Objetivos del Proyecto}{2}{section.2}%
+\contentsline {section}{\numberline {3}Creaci\'on de Archivos de Coordenadas}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Formato del Archivo}{2}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Creaci\'on del Archivo}{2}{subsection.3.2}%
+\contentsline {section}{\numberline {4}Fotometr\'ia de Apertura Iterativa}{3}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Proceso General}{3}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Comando phot}{3}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Extracci\'on de Datos con txdump}{3}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Formato de Archivos de Salida}{4}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Archivo .dump}{4}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Estructura de Archivos}{4}{subsection.5.2}%
+\contentsline {section}{\numberline {6}Actualizaci\'on de Coordenadas}{4}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Por qu\'e Actualizar?}{4}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Proceso de Actualizaci\'on}{4}{subsection.6.2}%
+\contentsline {section}{\numberline {7}Construcci\'on de Curvas de Luz}{5}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Concepto}{5}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Magnitud Diferencial}{5}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Gr\'afico de Curva de Luz}{5}{subsection.7.3}%
+\contentsline {section}{\numberline {8}Selecci\'on de Apertura \'Optima}{5}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Diferentes Tama\~nos de Apertura}{5}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}C\'omo Elegir}{6}{subsection.8.2}%
+\contentsline {section}{\numberline {9}Selecci\'on de Estrella de Referencia}{6}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Criterios}{6}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Verificaci\'on}{6}{subsection.9.2}%
+\contentsline {section}{\numberline {10}Uso de Scripts IRAF}{6}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Escribir un Script}{6}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Ejecutar el Script}{7}{subsection.10.2}%
+\contentsline {section}{\numberline {11}Extracci\'on de Columnas con gawk}{7}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Sintaxis}{7}{subsection.11.1}%
+\contentsline {section}{\numberline {12}Ejercicio Pr\'actico Completo}{7}{section.12}%
+\contentsline {section}{\numberline {13}Tips y Recomendaciones}{8}{section.13}%
+\contentsline {section}{\numberline {14}Resumen de Comandos}{8}{section.14}%

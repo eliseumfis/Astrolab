@@ -1,0 +1,12 @@
+BIAS1.fits[1030,1030][ushort]: BIAS
+Pixel file "BIAS1.fits" [ok]
+OBJECT  = 'BIAS    '           / Original target.
+HIERARCH ESO DPR TYPE = 'BIAS    ' / Observation type
+BIAS2.fits[1030,1030][ushort]: BIAS
+Pixel file "BIAS2.fits" [ok]
+OBJECT  = 'BIAS    '           / Original target.
+HIERARCH ESO DPR TYPE = 'BIAS    ' / Observation type
+BIAS3.fits[1030,1030][ushort]: BIAS
+Pixel file "BIAS3.fits" [ok]
+OBJECT  = 'BIAS    '           / Original target.
+HIERARCH ESO DPR TYPE = 'BIAS    ' / Observation type
