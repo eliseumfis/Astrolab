@@ -1,0 +1,92 @@
+#Clase 28/05
+
+apertura-> upperchain, se suman todos los pixeles dentro de un radio.
+estos pixeles tienen varias componentes: la primera es el verdadero flujo de la estrella y todo lo demás es cielo.
+
+¿Cómo sacamos o estimamos la contribución del cielo en el flujo de la estrella?
+
+Usaremos fotometría de apertura, crearemos modelo con cual estimamos contribución del fondo por pixel, asumiremos que es igual en todos los pixeles.
+
+Elegimos un toro donde no hay fuente y haremos una estimación de cuentas por pixel, la cual será la contribución de fondo por cada pixel.
+
+Star_flux= Flujo total en la apertura - Numero de pixeles que hay en apertura * Valor de contribución del fondo por cada pixel
+
+¿Qué tan grande o pequeña puede ser la apertura?
+
+Vamos a estimar estadísticamente, usaremos varias aperturas y sacando fotometría para cada una, y ver que valor de apertura maximiza señal de ruido. O en cual de estas aperturas es el menor, o cual tiene menor contribución de ruido (FWHM o seeing).
+
+Probamos distintos FWHM como: 1*FWHM, 1.5*FWHM, 2*FWHM, … , 4*FWHM
+
+Buscamos maximizar s/n
+
+Podemos hacer un promedio de los 3 perfiles radiales y tomarlo como FWHM
+
+noao->digiphot>apphot
+Los parámetros con arroba aquí son para usar en esta tarea
+
+Lo más importante que es desconocido: qué tipo de distribución de ruido hay en el ccd
+#datapars
+Para estimar sigma y ruido: dar parámetros del mismo ccd-> ccdread, gain
+
+Para estimación del fondo veremos que algortimo usamos para estimar esta contribución usando
+#fitskypars
+
+salgori= median, mode, mean ….  depende de la imagen o que es lo que mas conevnga, hay que analizar bien eso!
+
+Para especificar la lista de radios de apertura en los pixeles usamos 
+#photpars
+
+Para ver que tipo algoritmo de centraje se usa, se da lista de coordenadas del ds9
+#centerpars
+
+Al hacer imexam sobre una imagen y apretar tecla r, los últimos 3 valores que arroja el terminal corresponden a estimaciones del FWHM. tomamos un promedio-, y el anterior a ese es el brillo
+
+#################
+
+Para Abell FWHM=6
+y basado en el gráfico
+de FWHM vs porcentaje total de señal, este alcanza su máximo entre 3 y 4
+FHWM Max 4
+3x6=18
+4x6=24, tomamos hasta 24 de radio en el grafico de r, para la estrella objetivo
+
+tomamos annulus de 25 y de radio 5
+
+sacar archivos de gain, readoutnoise y correr comando phot, llenar la data en datapars
+ccdread=4.5
+gain =1 (GAIN1/2)
+
+lo importante es que tipo de modelo de tuido usamos + ccreadnoise + gain:
+
+creamos archivos de coordenadas para insertarlo en phot, usando 
+vi coords_list
+
+
+podemos ver desviación estándar del fondo con 
+imstat Abell.fits[pixel de fondox-20:pixel de fondox+20,pixeldefondoy-20:pixeldefondoy]
+
+##
+estimamos valor de sigma_fondo= 100 para remplazar en datapars
+
+usemos tvmark para marcar objetos en frame 1:
+
+tvmark 1 coords_list.txt
+
+
+
+EL PROCESO ES:
+- PROBAR VARIOS FWHM
+- HACER FOTOMETRÍA (APERTURAS)
+- CALCULAR SEÑAL DE RUIDO PARA CADA APERTURA Y VER CUAL MAXIMIZA S/N
+
+###
+probar distintos valores de apertura en phopars
+6,10,12,18
+
+usamos phot como phot abell.fits coords="coord_list" y tecla espacio 
+
+nos da de imput:
+
+coordenadas flujo magnitud
+
+

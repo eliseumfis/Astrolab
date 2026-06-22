@@ -1,0 +1,105 @@
+#K IRAF       = CommunityIRAFV2.17.1    version    %-23s     
+#K USER       = eliseo                  name       %-23s     
+#K HOST       = mainmj                  computer   %-23s     
+#K DATE       = 2026-06-21              yyyy-mm-dd %-23s     
+#K TIME       = 21:52:45                hh:mm:ss   %-23s     
+#K PACKAGE    = apphot                  name       %-23s     
+#K TASK       = phot                    name       %-23s     
+#
+#K SCALE      = 1.                      units      %-23.7g   
+#K FWHMPSF    = 6.                      scaleunit  %-23.7g   
+#K EMISSION   = yes                     switch     %-23b     
+#K DATAMIN    = 1.                      counts     %-23.7g   
+#K DATAMAX    = INDEF                   counts     %-23.7g   
+#K EXPOSURE   = ""                      keyword    %-23s     
+#K AIRMASS    = ""                      keyword    %-23s     
+#K FILTER     = ""                      keyword    %-23s     
+#K OBSTIME    = ""                      keyword    %-23s     
+#
+#K NOISE      = poisson                 model      %-23s     
+#K SIGMA      = 100.                    counts     %-23.7g   
+#K GAIN       = GAIN1                   keyword    %-23s     
+#K EPADU      = 1.                      e-/adu     %-23.7g   
+#K CCDREAD    = ""                      keyword    %-23s     
+#K READNOISE  = 4.5                     e-         %-23.7g   
+#
+#K CALGORITHM = centroid                algorithm  %-23s     
+#K CBOXWIDTH  = 5.                      scaleunit  %-23.7g   
+#K CTHRESHOLD = 0.                      sigma      %-23.7g   
+#K MINSNRATIO = 1.                      number     %-23.7g   
+#K CMAXITER   = 10                      number     %-23d     
+#K MAXSHIFT   = 1.                      scaleunit  %-23.7g   
+#K CLEAN      = no                      switch     %-23b     
+#K RCLEAN     = 1.                      scaleunit  %-23.7g   
+#K RCLIP      = 2.                      scaleunit  %-23.7g   
+#K KCLEAN     = 3.                      sigma      %-23.7g   
+#
+#K SALGORITHM = centroid                algorithm  %-23s     
+#K ANNULUS    = 25.                     scaleunit  %-23.7g   
+#K DANNULUS   = 5.                      scaleunit  %-23.7g   
+#K SKYVALUE   = 0.                      counts     %-23.7g   
+#K KHIST      = 3.                      sigma      %-23.7g   
+#K BINSIZE    = 0.1                     sigma      %-23.7g   
+#K SMOOTH     = no                      switch     %-23b     
+#K SMAXITER   = 10                      number     %-23d     
+#K SLOCLIP    = 0.                      percent    %-23.7g   
+#K SHICLIP    = 0.                      percent    %-23.7g   
+#K SNREJECT   = 50                      number     %-23d     
+#K SLOREJECT  = 3.                      sigma      %-23.7g   
+#K SHIREJECT  = 3.                      sigma      %-23.7g   
+#K RGROW      = 0.                      scaleunit  %-23.7g   
+#
+#K WEIGHTING  = constant                model      %-23s     
+#K APERTURES  = 6                       scaleunit  %-23s     
+#K ZMAG       = 25.                     zeropoint  %-23.7g   
+#
+#N IMAGE               XINIT     YINIT     ID    COORDS                 LID    \
+#U imagename           pixels    pixels    ##    filename               ##     \
+#F %-23s               %-10.3f   %-10.3f   %-6d  %-23s                  %-6d    
+#
+#N XCENTER    YCENTER    XSHIFT  YSHIFT  XERR    YERR            CIER CERROR   \
+#U pixels     pixels     pixels  pixels  pixels  pixels          ##   cerrors  \
+#F %-14.3f    %-11.3f    %-8.3f  %-8.3f  %-8.3f  %-15.3f         %-5d %-9s      
+#
+#N MSKY           STDEV          SSKEW          NSKY   NSREJ     SIER SERROR   \
+#U counts         counts         counts         npix   npix      ##   serrors  \
+#F %-18.7g        %-15.7g        %-15.7g        %-7d   %-9d      %-5d %-9s      
+#
+#N ITIME          XAIRMASS       IFILTER                OTIME                  \
+#U timeunit       number         name                   timeunit               \
+#F %-18.7g        %-15.7g        %-23s                  %-23s                   
+#
+#N RAPERT   SUM           AREA       FLUX          MAG    MERR   PIER PERROR   \
+#U scale    counts        pixels     counts        mag    mag    ##   perrors  \
+#F %-12.2f  %-14.7g       %-11.7g    %-14.7g       %-7.3f %-6.3f %-5d %-9s      
+#
+Abell15_I_M_000030.fits874.167   947.500   1     c.txt                  0      \
+   873.252    946.957    -0.915  -0.543  0.006   0.006          0    NoError   \
+   11875.71       89.02103       -37.9658       856    6        0    NoError   \
+   1.             INDEF          INDEF                  INDEF                  \
+   6.00     1616276.      113.3175   270550.6      11.419 0.005 0    NoError    
+Abell15_I_M_000030.fits988.333   921.667   2     c.txt                  0      \
+   988.969    921.519    0.636   -0.148  0.011   0.007          0    NoError   \
+   11896.2        90.73375       35.80275       864    2        0    NoError   \
+   1.             INDEF          INDEF                  INDEF                  \
+   6.00     1433337.      113.5465   82565.58      12.708 0.014 0    NoError    
+Abell15_I_M_000030.fits1029.167  1029.167  3     c.txt                  0      \
+   1029.260   1029.239   0.093   0.072   0.006   0.006          0    NoError   \
+   11931.13       95.3111        -31.78268      858    3        0    NoError   \
+   1.             INDEF          INDEF                  INDEF                  \
+   6.00     1511552.      113.3759   158849.6      11.998 0.008 0    NoError    
+Abell15_I_M_000030.fits1098.333  976.667   4     c.txt                  0      \
+   1098.741   975.915    0.408   -0.752  0.007   0.006          0    NoError   \
+   11955.66       96.46447       29.46318       837    28       0    NoError   \
+   1.             INDEF          INDEF                  INDEF                  \
+   6.00     1549109.      113.2719   194868.1      11.776 0.007 0    NoError    
+Abell15_I_M_000030.fits1240.000  1075.000  5     c.txt                  0      \
+   1240.320   1074.412   0.320   -0.588  0.010   0.005          0    NoError   \
+   11933.95       92.04778       26.14136       858    3        0    NoError   \
+   1.             INDEF          INDEF                  INDEF                  \
+   6.00     1472266.      113.2624   120597.9      12.297 0.010 0    NoError    
+Abell15_I_M_000030.fits1271.667  928.333   6     c.txt                  0      \
+   1271.319   928.935    -0.348  0.602   0.004   0.006          0    NoError   \
+   11920.16       91.47736       27.80408       860    5        0    NoError   \
+   1.             INDEF          INDEF                  INDEF                  \
+   6.00     1532018.      113.4351   179853.4      11.863 0.007 0    NoError    

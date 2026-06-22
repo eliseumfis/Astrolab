@@ -194,3 +194,45 @@ pongo datamin=1 en datapars
 
 Para ver fhshw vamos a imexam, usamos tecla r en estrella, y el terminal suelta muchos números, los últimos 3 corresponden al fhshw
 
+
+
+\############# Trabajaré con Abell, seleccionemos algunas coordenadas de estrellas parecidas en flujo:
+
+1029.67 1029.49
+
+1271.82 928.99
+
+1098.84 976.68
+
+1240.83 1074.74
+
+989.02 921.83
+
+873.30 947.0
+
+\#### Usamos lista para marcar estrellas en abell en el frame 1
+
+
+
+ecl> tv
+
+ecl> tvmark 1 coords\_list.txt
+
+ecl> phot Abell.fits
+
+&#x20;Usar tecla espacio
+
+
+
+
+
+## Clase 04/06/2026
+
+
+
+Prueba de fotometría:
+
+
+
+Basada en datos reducidos sacaremos fotometría de apertura
+
