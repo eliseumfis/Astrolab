@@ -1,0 +1,12 @@
+# Region file format: DS9
+image
+circle(446.01,1404.84,17.70) # color=cyan text={TARGET}
+circle(446.01,1404.84,35.40) # color=yellow dash=1
+circle(616.23,1825.08,17.70) # color=cyan text={REF-1}
+circle(616.23,1825.08,35.40) # color=yellow dash=1
+circle(1658.85,1045.78,17.70) # color=cyan text={REF-2}
+circle(1658.85,1045.78,35.40) # color=yellow dash=1
+circle(1637.57,1529.85,17.70) # color=cyan text={REF-3}
+circle(1637.57,1529.85,35.40) # color=yellow dash=1
+circle(696.02,378.18,17.70) # color=cyan text={REF-4}
+circle(696.02,378.18,35.40) # color=yellow dash=1

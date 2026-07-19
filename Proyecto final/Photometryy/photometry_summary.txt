@@ -1,0 +1,18 @@
+RESUMEN DE FOTOMETRIA
+======================
+FWHM medido: 14.161 px
+Readnoise: 7.8 e-
+Apertura optima (radio): 17.700 px  (1.25x FWHM)
+Annulus (radio interno del anillo de cielo): 35.402 px
+Dannulus (ancho del anillo de cielo): 7.080 px
+Radio externo del anillo de cielo: 42.483 px
+SNR en la apertura optima: 421.12
+
+Posiciones (frame 1):
+  TARGET: x=445.01  y=1403.84
+  REF-1: x=615.23  y=1824.08
+  REF-2: x=1657.85  y=1044.78
+  REF-3: x=1636.57  y=1528.85
+  REF-4: x=695.02  y=377.18
+
+Magnitud diferencial: media=-1.3038  std=0.0232
